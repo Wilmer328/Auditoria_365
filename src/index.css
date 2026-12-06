@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, Roboto, sans-serif;
+
+  /* Azul oscuro principal */
+  --color-navy-950: #06111f;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #13294b;
+  --color-navy-700: #1c3a66;
+  --color-navy-600: #2a4d80;
+
+  /* Superficies */
+  --color-surface: #f4f6f9;
+  --color-line: #e3e7ee;
+
+  /* Niveles de riesgo (paleta de estado, siempre acompañada de texto) */
+  --color-risk-bajo: #0aac23;
+  --color-risk-medio: #fbb315;
+  --color-risk-alto: #f18a59;
+  --color-risk-critico: #dc3c3d;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-surface text-slate-800;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-600;
+  }
+}
+
+/* Recharts: sin contorno de foco por defecto en el SVG */
+.recharts-wrapper svg:focus,
+.recharts-surface:focus {
+  outline: none;
+}
