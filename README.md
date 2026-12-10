@@ -32,14 +32,6 @@ npm run db:start      # levanta Supabase local, aplica migraciones y datos demo
 npm run dev           # http://localhost:5173
 ```
 
-Usuarios de prueba (solo en local):
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | admin@autoaudit.local | Admin12345 |
-| Auditor | auditor@autoaudit.local | Auditor12345 |
-| Consulta | consulta@autoaudit.local | Consulta12345 |
-
 Supabase Studio (explorar la base de datos): http://127.0.0.1:54323
 
 ## Pruebas
