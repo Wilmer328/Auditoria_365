@@ -7,6 +7,9 @@ Plataforma web para automatizar actividades repetitivas de una auditoría inform
 > Cada dato indica su origen: **Reportado** (informado por la empresa, sin verificar),
 > **Comprobado** (verificado con evidencia) o **Demostración** (ficticio).
 
+**Documentación:** [Manual de usuario](docs/MANUAL_USUARIO.md) (cómo se usa con cada rol) ·
+[Guía de despliegue](docs/DESPLIEGUE.md) (Supabase Cloud + Vercel).
+
 ## Tecnologías
 
 | Capa | Tecnología |
@@ -91,8 +94,12 @@ navegador con los datos vigentes de la auditoría activa y cada emisión queda r
 
 - Secciones: portada, datos generales, objetivos, alcance, metodología (fórmulas y escala), resumen ejecutivo,
   resultados del checklist con gráfico, hallazgos (condición/criterio/causa/efecto), matriz y registro de riesgos,
-  recomendaciones, plan de tratamiento, campañas de phishing (si hay), conclusiones y firma; anexos opcionales del
-  checklist completo y del registro de evidencias.
+  recomendaciones, plan de tratamiento, campañas de phishing (si hay), conclusiones y **firmas y aprobación**;
+  anexos opcionales del checklist completo y del registro de evidencias, y anexo del catálogo de controles referenciados.
+- **Firmas**: bloque del equipo auditor (líderes y auditores del equipo de la auditoría) y 3 filas para el personal de la
+  organización (nombre y cargo opcionales en la pantalla de Informes; lo vacío queda para llenar a mano).
+- **Códigos con descripción**: cada control se muestra como `código – descripción` (p. ej. `A.5.16 – Gestión de
+  identidades`) y cada hallazgo indica su objetivo COBIT 2019 relacionado.
 - Por defecto **solo se incluye lo validado**. Si se incluyen borradores, se marcan y la portada lo advierte.
 - Si el resumen ejecutivo o las conclusiones no se redactaron (detalle de la auditoría), se genera un texto
   automático **señalado como tal** para que el auditor lo revise.

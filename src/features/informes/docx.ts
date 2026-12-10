@@ -1,5 +1,5 @@
 import {
-  AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, Packer, PageBreak, PageNumber,
+  AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, HeightRule, ImageRun, Packer, PageBreak, PageNumber,
   Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType,
 } from 'docx'
 import { nivelDesdePuntaje } from '@/lib/engine/riesgo'
@@ -11,8 +11,8 @@ import { fecha } from '@/lib/utils'
 import { dataUrlABytes, type Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
-  anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  parrafosMetodologia, periodo, secciones, TINTE_RIESGO,
+  anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TINTE_RIESGO,
 } from './textos'
 
 const NAVY = '0F1E3D'
@@ -66,9 +66,10 @@ const bordes = {
   insideVertical: { style: BorderStyle.SINGLE, size: 4, color: LINEA },
 }
 
-function celda(v: Celda, w: number, cabecera = false, fill?: string) {
+function celda(v: Celda, w: number, cabecera = false, fill?: string, va?: typeof VerticalAlign.BOTTOM) {
   return new TableCell({
     width: { size: w, type: WidthType.PERCENTAGE },
+    verticalAlign: va,
     shading: cabecera ? { type: ShadingType.CLEAR, fill: 'EEF1F6', color: 'auto' } : fill ? { type: ShadingType.CLEAR, fill, color: 'auto' } : undefined,
     margins: { top: 50, bottom: 50, left: 80, right: 80 },
     children: typeof v === 'string'
@@ -98,6 +99,36 @@ const imagen = (g: Grafico) =>
 
 const campo = (l: string, v: string | null) =>
   new Paragraph({ spacing: { after: 80 }, children: [new TextRun({ text: `${l}: `, bold: true, color: NAVY }), new TextRun(v || '—')] })
+
+/** Tabla de firmas: filas altas que no se parten entre páginas. */
+function tablaFirmas(titulo: string, colCargo: string, filas: { nombre: string; cargo: string }[]) {
+  const W = COLUMNAS_FIRMA
+  const fila = (vals: Celda[], cab: boolean) =>
+    new TableRow({
+      cantSplit: true,
+      tableHeader: cab,
+      height: cab ? undefined : { value: 900, rule: HeightRule.ATLEAST },
+      children: [W.nombre, W.cargo, W.firma, W.fecha].map((w, i) => celda(vals[i], w, cab, undefined, cab ? undefined : VerticalAlign.BOTTOM)),
+    })
+  return [
+    h2(titulo),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: bordes,
+      rows: [
+        fila(['Nombre', colCargo, 'Firma', 'Fecha'], true),
+        ...filas.map((f) => fila([f.nombre, f.cargo, '', [new Paragraph({ children: [new TextRun({ text: LINEA_FECHA, size: 18, color: SUAVE })] })]], false)),
+      ],
+    }),
+    espacio(),
+  ]
+}
+
+const celdaControl = (c: { codigo: string; titulo: string } | null): Paragraph[] =>
+  c
+    ? [new Paragraph({ children: [new TextRun({ text: c.codigo, bold: true, size: 18 })] }),
+       new Paragraph({ children: [new TextRun({ text: c.titulo, size: 15, color: SUAVE })] })]
+    : [new Paragraph({ children: [new TextRun({ text: '—', size: 18 })] })]
 
 function matriz(m: number[][]) {
   const fila = (p: number) =>
@@ -213,7 +244,10 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
         children: [new TextRun(`${h.codigo} · ${h.titulo}   `), ...nivelRuns(h.nivel)],
       }),
       nota(`Estado: ${ESTADO_HALLAZGO[h.estado]} · Origen: ${FUENTE_DATO[h.fuente_dato].label}` +
-        (h.riesgo ? ` · Riesgo ${h.riesgo} (${h.puntaje})` : '') + (h.control ? ` · Control: ${h.control}` : '')),
+        (h.riesgo ? ` · Riesgo ${h.riesgo} (${h.puntaje})` : '')),
+      ...(h.control
+        ? [campo('Control ISO/IEC 27001:2022', etiquetaControl(h.control)), campo('Objetivo COBIT 2019 relacionado', etiquetaCobit(h.control.cobit))]
+        : []),
       campo('Condición', h.condicion), campo('Criterio', h.criterio), campo('Causa', h.causa), campo('Efecto', h.efecto),
       campo('Recomendación', h.recomendacion), campo('Responsable', h.responsable),
       campo('Evidencias', h.evidencias.join(', ') || 'Sin evidencias vinculadas'),
@@ -290,9 +324,12 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
     h1(S.conclusiones),
     ...(inf.conclusiones.automatico ? [aviso(AVISO_AUTOMATICO, '#2563eb')] : []),
     ...parrafos(inf.conclusiones.texto),
-    new Paragraph({ spacing: { before: 800 }, children: [new TextRun('______________________________')] }),
-    p(m.auditor ?? 'Auditor responsable', { bold: true, after: 0 }),
-    p('Auditor responsable', { color: SUAVE }),
+
+    h1(S.firmas, true),
+    p(TEXTO_FIRMAS, { align: AlignmentType.JUSTIFIED }),
+    ...tablaFirmas('Equipo auditor', 'Papel en la auditoría', inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))),
+    ...tablaFirmas(`Personal de ${m.empresa || 'la organización'}`, 'Cargo', inf.firmas.empresa),
+    nota(NOTA_FIRMAS),
   ]
 
   const anexosDoc = anexos(inf).flatMap((an) => [
@@ -302,15 +339,26 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
           h2(cat.categoria),
           tabla(
             [
-              { t: 'Control', w: 9, v: (x) => x.control ?? '—' }, { t: 'Pregunta', w: 40, v: (x) => x.texto },
-              { t: 'Respuesta', w: 12, v: (x) => (x.respuesta ? RESPUESTA[x.respuesta] : 'Sin evaluar') },
-              { t: 'Observación', w: 25, v: (x) => x.observacion ?? '' },
+              { t: 'Control', w: 17, v: (x) => celdaControl(x.control) }, { t: 'Pregunta', w: 35, v: (x) => x.texto },
+              { t: 'Respuesta', w: 11, v: (x) => (x.respuesta ? RESPUESTA[x.respuesta] : 'Sin evaluar') },
+              { t: 'Observación', w: 23, v: (x) => x.observacion ?? '' },
               { t: 'Origen / evid.', w: 14, v: (x) => [x.fuente_dato ? FUENTE_DATO[x.fuente_dato].label : '', x.evidencias.join(', ')].filter(Boolean).join(' · ') || '—' },
             ],
             cat.preguntas,
           ),
           espacio(),
         ])
+      : an.id === 'controles'
+        ? [
+            nota(NOTA_CONTROLES),
+            tabla(
+              [
+                { t: 'Código', w: 12, v: (x) => x.codigo }, { t: 'Marco', w: 20, v: (x) => nombreMarco(x.marco) },
+                { t: 'Descripción', w: 68, v: (x) => x.titulo },
+              ],
+              inf.controlesCitados,
+            ),
+          ]
       : inf.evidencias.length
         ? [tabla(
             [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { construirInforme, type DatosInforme } from './modelo'
+import { anexos, secciones } from './textos'
 
 const base: DatosInforme = {
   auditoria: {
@@ -24,6 +25,18 @@ const base: DatosInforme = {
   evidencias: [],
   activos: [],
   campanas: [],
+  controles: [
+    { marco: 'ISO27001:2022', codigo: 'A.5.16', titulo: 'Gestión de identidades', cobit: ['DSS05'] },
+    { marco: 'ISO27001:2022', codigo: 'A.5.17', titulo: 'Información de autenticación', cobit: [] },
+    { marco: 'ISO27001:2022', codigo: 'A.8.13', titulo: 'Copias de seguridad de la información', cobit: [] },
+    { marco: 'ISO27001:2022', codigo: 'A.5.2', titulo: 'Roles y responsabilidades', cobit: [] },
+    { marco: 'COBIT2019', codigo: 'DSS05', titulo: 'Gestionar los servicios de seguridad', cobit: [] },
+  ],
+  equipo: [
+    { nombre: 'Beatriz', rol: 'auditor' },
+    { nombre: 'Ana', rol: 'lider' },
+    { nombre: 'Docente', rol: 'lector' },
+  ],
   pesoEnProceso: 0,
   generadoPor: 'Tester',
   fechaEmision: '2026-01-10T10:00:00Z',
@@ -59,5 +72,26 @@ describe('Modelo del informe', () => {
     expect(inf.conclusiones).toEqual({ texto: 'Conclusión del auditor', automatico: false })
     expect(inf.resumen.automatico).toBe(true)
     expect(inf.resumen.texto).toMatch(/cumplimiento general de 50%/)
+  })
+
+  it('acompaña cada código de control con su descripción y su objetivo COBIT', () => {
+    const inf = construirInforme(base, op)
+    expect(inf.hallazgos[0].control).toEqual({
+      codigo: 'A.5.16', titulo: 'Gestión de identidades', marco: 'ISO27001:2022',
+      cobit: [{ codigo: 'DSS05', titulo: 'Gestionar los servicios de seguridad', marco: 'COBIT2019' }],
+    })
+    expect(inf.anexoChecklist![0].preguntas[0].control?.titulo).toBe('Gestión de identidades')
+    // Solo los controles citados, ISO primero en orden natural y luego COBIT
+    expect(inf.controlesCitados.map((c) => c.codigo)).toEqual(['A.5.16', 'A.5.17', 'A.8.13', 'DSS05'])
+    expect(anexos(inf).map((a) => a.titulo)).toContain('Anexo C. Catálogo de controles referenciados')
+  })
+
+  it('prepara las firmas: equipo auditor sin lectores y 3 filas para la organización', () => {
+    const inf = construirInforme(base, { ...op, firmantesEmpresa: [{ nombre: ' Carlos ', cargo: 'Gerente' }] })
+    expect(inf.firmas.auditores).toEqual([
+      { nombre: 'Ana', papel: 'Auditor líder' }, { nombre: 'Beatriz', papel: 'Auditor' }, { nombre: '', papel: '' },
+    ])
+    expect(inf.firmas.empresa).toEqual([{ nombre: 'Carlos', cargo: 'Gerente' }, { nombre: '', cargo: '' }, { nombre: '', cargo: '' }])
+    expect(secciones(inf).at(-1)?.titulo).toBe('12. Firmas y aprobación')
   })
 })

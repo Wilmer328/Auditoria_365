@@ -5,13 +5,13 @@ const uno = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ?
 
 /** Reúne toda la información de una auditoría para el informe (respetando RLS). */
 export async function cargarDatosInforme(auditoriaId: string, generadoPor: string): Promise<DatosInforme> {
-  const [aud, preg, hall, ries, evid, camp, par, act] = await Promise.all([
+  const [aud, preg, hall, ries, evid, camp, par, act, ctl, map, eq] = await Promise.all([
     supabase.from('auditorias').select('*, empresas(nombre, tipo_organizacion, sector), plantas(nombre)').eq('id', auditoriaId).single(),
     supabase.from('preguntas')
       .select('texto, orden, respuesta, observacion, fuente_dato, categorias(nombre, orden), controles(codigo), evidencia_preguntas(evidencias(codigo))')
       .eq('auditoria_id', auditoriaId),
     supabase.from('hallazgos')
-      .select('id, codigo, numero, titulo, estado, condicion, criterio, causa, efecto, recomendacion, responsable, fuente_dato, controles(codigo, titulo), evidencia_hallazgos(evidencias(codigo))')
+      .select('id, codigo, numero, titulo, estado, condicion, criterio, causa, efecto, recomendacion, responsable, fuente_dato, controles(codigo), evidencia_hallazgos(evidencias(codigo))')
       .eq('auditoria_id', auditoriaId),
     supabase.from('riesgos')
       .select('codigo, numero, titulo, descripcion, amenaza, vulnerabilidad, hallazgo_id, probabilidad, impacto, prob_sugerida, imp_sugerido, tratamiento, responsable, estado, activos(nombre), hallazgos(codigo), acciones_tratamiento(accion, responsable, fecha_limite, estado, avance)')
@@ -22,7 +22,13 @@ export async function cargarDatosInforme(auditoriaId: string, generadoPor: strin
     supabase.from('campanas_phishing').select('nombre, fecha, enviados, clics, reportados, fuente_dato').eq('auditoria_id', auditoriaId).order('fecha'),
     supabase.from('parametros').select('peso_en_proceso').single(),
     supabase.from('activos').select('nombre, tipo, cantidad, funcion, ubicacion, criticidad, caracterizado, fuente_dato').eq('auditoria_id', auditoriaId),
+    supabase.from('controles').select('id, marco, codigo, titulo'),
+    supabase.from('control_mapeos').select('iso_id, cobit_id'),
+    supabase.from('auditoria_miembros').select('rol_en_auditoria, perfiles(nombre)').eq('auditoria_id', auditoriaId),
   ])
+  const controles = check(ctl)
+  const porId = new Map(controles.map((c) => [c.id, c]))
+  const mapeos = check(map)
   const a = check(aud)
 
   return {
@@ -41,7 +47,7 @@ export async function cargarDatosInforme(auditoriaId: string, generadoPor: strin
     hallazgos: check(hall).map((h) => ({
       id: h.id, codigo: h.codigo, numero: h.numero, titulo: h.titulo, estado: h.estado, condicion: h.condicion, criterio: h.criterio,
       causa: h.causa, efecto: h.efecto, recomendacion: h.recomendacion, responsable: h.responsable, fuente_dato: h.fuente_dato,
-      control: h.controles ? `${h.controles.codigo} ${h.controles.titulo}` : null,
+      control: h.controles?.codigo ?? null,
       evidencias: h.evidencia_hallazgos.map((e) => e.evidencias?.codigo).filter((x): x is string => !!x),
     })),
     riesgos: check(ries).map((r) => ({
@@ -60,6 +66,11 @@ export async function cargarDatosInforme(auditoriaId: string, generadoPor: strin
       ].filter((x): x is string => !!x).filter((x, i, arr) => arr.indexOf(x) === i),
     })),
     activos: check(act),
+    controles: controles.map((c) => ({
+      marco: c.marco, codigo: c.codigo, titulo: c.titulo,
+      cobit: mapeos.filter((m) => m.iso_id === c.id).map((m) => porId.get(m.cobit_id)?.codigo).filter((x): x is string => !!x),
+    })),
+    equipo: check(eq).map((m) => ({ nombre: uno(m.perfiles)?.nombre ?? '', rol: m.rol_en_auditoria })).filter((m) => m.nombre),
     campanas: check(camp),
     pesoEnProceso: Number(check(par).peso_en_proceso),
     generadoPor,

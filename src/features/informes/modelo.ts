@@ -14,6 +14,7 @@ import {
   type NivelCriticidad,
   type TipoActivo,
   type NivelRiesgo,
+  type RolMiembro,
   type TipoOrganizacion,
   type TratamientoRiesgo,
   type ValorRespuesta,
@@ -56,6 +57,10 @@ export interface DatosInforme {
     criticidad: NivelCriticidad | null; caracterizado: boolean; fuente_dato: FuenteDato
   }[]
   campanas: { nombre: string; fecha: string; enviados: number; clics: number; reportados: number; fuente_dato: FuenteDato }[]
+  /** Catálogo de controles (ISO y COBIT); `cobit` = códigos COBIT 2019 asociados a un control ISO. */
+  controles: { marco: string; codigo: string; titulo: string; cobit: string[] }[]
+  /** Miembros del equipo de la auditoría. */
+  equipo: { nombre: string; rol: RolMiembro }[]
   pesoEnProceso: number
   generadoPor: string
   fechaEmision: string
@@ -65,7 +70,19 @@ export interface OpcionesInforme {
   incluirBorradores: boolean
   incluirAnexoChecklist: boolean
   incluirAnexoEvidencias: boolean
+  /** Personal de la organización que firmará; los campos vacíos quedan en blanco para llenar a mano. */
+  firmantesEmpresa?: FirmanteEmpresa[]
 }
+
+export interface FirmanteEmpresa { nombre: string; cargo: string }
+export const FILAS_FIRMA_EMPRESA = 3
+const MIN_FILAS_FIRMA_AUDITORES = 3
+
+export interface ControlRef { codigo: string; titulo: string; marco: string }
+export interface ControlInforme extends ControlRef { cobit: ControlRef[] }
+
+/** Orden natural de códigos: A.5.2 antes que A.5.10. */
+const compararCodigo = (x: string, y: string) => x.localeCompare(y, 'es', { numeric: true })
 
 // ---------------------------------------------------------------- Modelo de salida
 export type Informe = ReturnType<typeof construirInforme>
@@ -76,6 +93,18 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
   const a = d.auditoria
   const incluidoH = (e: EstadoHallazgo) => op.incluirBorradores || e !== 'borrador'
   const incluidoR = (e: EstadoRiesgo) => op.incluirBorradores || e !== 'pendiente_validacion'
+
+  // Catálogo de controles: cada código del informe se acompaña de su descripción
+  const catalogo = new Map(d.controles.map((c) => [c.codigo, c]))
+  const control = (codigo: string | null): ControlInforme | null => {
+    const c = codigo ? catalogo.get(codigo) : undefined
+    if (!c) return codigo ? { codigo, titulo: 'Sin descripción en el catálogo', marco: '', cobit: [] } : null
+    return {
+      codigo: c.codigo, titulo: c.titulo, marco: c.marco,
+      cobit: c.cobit.map((k) => catalogo.get(k)).filter((x): x is NonNullable<typeof x> => !!x)
+        .map((x) => ({ codigo: x.codigo, titulo: x.titulo, marco: x.marco })).sort((x, y) => compararCodigo(x.codigo, y.codigo)),
+    }
+  }
 
   // Cumplimiento
   const conteo = contarRespuestas(d.preguntas.map((p) => p.respuesta))
@@ -116,7 +145,7 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
     .map((h) => {
       const r = riesgoPorHallazgo.get(h.id)
       const puntaje = r ? r.probabilidad * r.impacto : null
-      return { ...h, riesgo: r?.codigo ?? null, puntaje, nivel: puntaje ? nivelDesdePuntaje(puntaje) : null, borrador: h.estado === 'borrador' }
+      return { ...h, control: control(h.control), riesgo: r?.codigo ?? null, puntaje, nivel: puntaje ? nivelDesdePuntaje(puntaje) : null, borrador: h.estado === 'borrador' }
     })
     .sort((x, y) => orden(x.nivel) - orden(y.nivel) || x.numero - y.numero)
 
@@ -139,6 +168,27 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
   if (sinCaracterizar) advertencias.push(`${sinCaracterizar} activo(s) siguen pendientes de caracterización (se indicará en el informe).`)
   if (!a.resumen_ejecutivo) advertencias.push('El resumen ejecutivo se generará automáticamente (puede redactarlo en el detalle de la auditoría).')
   if (!a.conclusiones) advertencias.push('Las conclusiones se generarán como borrador automático (puede redactarlas en el detalle de la auditoría).')
+
+  // Controles citados en el informe (checklist y hallazgos) más sus objetivos COBIT asociados
+  const citados = new Map<string, ControlRef>()
+  for (const c of [...d.preguntas.map((p) => control(p.control)), ...hallazgos.map((h) => h.control)]) {
+    if (!c) continue
+    citados.set(c.codigo, c)
+    for (const k of c.cobit) citados.set(k.codigo, k)
+  }
+  const esIso = (c: ControlRef) => c.marco.startsWith('ISO')
+  const controlesCitados = [...citados.values()].sort((x, y) => Number(esIso(y)) - Number(esIso(x)) || compararCodigo(x.codigo, y.codigo))
+
+  // Firmas: equipo auditor (líder primero) y personal de la organización
+  const auditores = d.equipo
+    .filter((m) => m.rol !== 'lector')
+    .sort((x, y) => Number(y.rol === 'lider') - Number(x.rol === 'lider') || x.nombre.localeCompare(y.nombre))
+    .map((m) => ({ nombre: m.nombre, papel: m.rol === 'lider' ? 'Auditor líder' : 'Auditor' }))
+  while (auditores.length < MIN_FILAS_FIRMA_AUDITORES) auditores.push({ nombre: '', papel: '' })
+  const empresa = Array.from({ length: FILAS_FIRMA_EMPRESA }, (_, i) => ({
+    nombre: op.firmantesEmpresa?.[i]?.nombre.trim() ?? '',
+    cargo: op.firmantesEmpresa?.[i]?.cargo.trim() ?? '',
+  }))
 
   const fuentes = new Set([...d.preguntas.map((p) => p.fuente_dato), ...hallazgos.map((h) => h.fuente_dato)].filter(Boolean) as FuenteDato[])
 
@@ -168,16 +218,22 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
     matriz,
     recomendaciones,
     plan,
-    evidencias: d.evidencias,
+    evidencias: d.evidencias.map((e) => ({
+      ...e,
+      vinculos: e.vinculos.map((v) => { const c = catalogo.get(v); return c ? `${c.codigo} – ${c.titulo}` : v }),
+    })),
     activos: [...d.activos].sort((x, y) => x.tipo.localeCompare(y.tipo) || x.nombre.localeCompare(y.nombre)),
     campanas: d.campanas,
     anexoChecklist: op.incluirAnexoChecklist
       ? [...cats.values()].sort((x, y) => x.orden - y.orden).map((c) => ({
           categoria: c.categoria,
-          preguntas: d.preguntas.filter((p) => p.categoria === c.categoria).sort((x, y) => x.orden - y.orden),
+          preguntas: d.preguntas.filter((p) => p.categoria === c.categoria).sort((x, y) => x.orden - y.orden)
+            .map((p) => ({ ...p, control: control(p.control) })),
         }))
       : null,
     anexoEvidencias: op.incluirAnexoEvidencias,
+    controlesCitados,
+    firmas: { auditores, empresa },
     fuentes: [...fuentes].map((f) => ({ fuente: f, ...FUENTE_DATO[f] })),
     advertencias,
   }

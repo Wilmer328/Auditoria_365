@@ -9,8 +9,8 @@ import { fecha } from '@/lib/utils'
 import type { Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
-  anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  parrafosMetodologia, periodo, secciones, TINTE_RIESGO,
+  anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TINTE_RIESGO,
 } from './textos'
 
 // Sin división de palabras con guion (el algoritmo por defecto es para inglés)
@@ -93,6 +93,34 @@ function Campo({ l, v }: { l: string; v: string | null }) {
     </View>
   )
 }
+
+/** Tabla de firmas: filas altas con espacio para firmar a mano. */
+function TablaFirmas({ titulo, colCargo, filas }: { titulo: string; colCargo: string; filas: { nombre: string; cargo: string }[] }) {
+  const W = COLUMNAS_FIRMA
+  return (
+    <View wrap={false} style={{ marginBottom: 14 }}>
+      <Text style={s.h2}>{titulo}</Text>
+      <View style={s.tabla}>
+        <View style={s.fila}>
+          {[['Nombre', W.nombre], [colCargo, W.cargo], ['Firma', W.firma], ['Fecha', W.fecha]].map(([t, w]) => (
+            <Text key={t} style={[s.th, { width: `${w}%` }]}>{t}</Text>
+          ))}
+        </View>
+        {filas.map((f, i) => (
+          <View key={i} style={[s.fila, { height: 44 }, i === filas.length - 1 ? { borderBottomWidth: 0 } : {}]}>
+            <Text style={[s.td, { width: `${W.nombre}%`, paddingTop: 16 }]}>{f.nombre}</Text>
+            <Text style={[s.td, { width: `${W.cargo}%`, paddingTop: 16 }]}>{f.cargo}</Text>
+            <View style={{ width: `${W.firma}%`, borderLeftWidth: 0.5, borderRightWidth: 0.5, borderColor: LINEA }} />
+            <Text style={[s.td, { width: `${W.fecha}%`, paddingTop: 16, color: SUAVE }]}>{LINEA_FECHA}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+const CeldaControl = ({ c }: { c: { codigo: string; titulo: string } | null }) =>
+  c ? <><Text style={s.bold}>{c.codigo}</Text><Text style={{ fontSize: 7.5, color: SUAVE }}>{c.titulo}</Text></> : <Text>—</Text>
 
 function Matriz({ m }: { m: number[][] }) {
   const celda = 52
@@ -254,8 +282,14 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
             </View>
             <Text style={s.nota}>
               Estado: {ESTADO_HALLAZGO[h.estado]} · Origen: {FUENTE_DATO[h.fuente_dato].label}
-              {h.riesgo ? ` · Riesgo ${h.riesgo} (${h.puntaje})` : ''}{h.control ? ` · Control: ${h.control}` : ''}
+              {h.riesgo ? ` · Riesgo ${h.riesgo} (${h.puntaje})` : ''}
             </Text>
+            {h.control && (
+              <>
+                <Campo l="Control ISO/IEC 27001:2022" v={etiquetaControl(h.control)} />
+                <Campo l="Objetivo COBIT 2019 relacionado" v={etiquetaCobit(h.control.cobit)} />
+              </>
+            )}
             <Campo l="Condición" v={h.condicion} />
             <Campo l="Criterio" v={h.criterio} />
             <Campo l="Causa" v={h.causa} />
@@ -325,12 +359,12 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
         <Text style={s.h1} minPresenceAhead={80}>{S.conclusiones}</Text>
         {inf.conclusiones.automatico && <Aviso color="#2563eb">{AVISO_AUTOMATICO}</Aviso>}
         <Parrafos texto={inf.conclusiones.texto} />
-        <View style={{ marginTop: 40, flexDirection: 'row' }} wrap={false}>
-          <View style={{ width: 220, borderTopWidth: 0.8, borderTopColor: TXT, paddingTop: 4 }}>
-            <Text style={s.bold}>{m.auditor ?? 'Auditor responsable'}</Text>
-            <Text style={{ color: SUAVE }}>Auditor responsable</Text>
-          </View>
-        </View>
+
+        <Text style={s.h1} break>{S.firmas}</Text>
+        <Text style={s.p}>{TEXTO_FIRMAS}</Text>
+        <TablaFirmas titulo="Equipo auditor" colCargo="Papel en la auditoría" filas={inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))} />
+        <TablaFirmas titulo={`Personal de ${m.empresa || 'la organización'}`} colCargo="Cargo" filas={inf.firmas.empresa} />
+        <Text style={s.nota}>{NOTA_FIRMAS}</Text>
       </Page>
 
       {/* ---------------- Anexos */}
@@ -343,9 +377,9 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
               <Text style={s.h2} minPresenceAhead={80}>{cat.categoria}</Text>
               <Tabla
                 cols={[
-                  { t: 'Control', w: 9, v: (x) => x.control ?? '—' }, { t: 'Pregunta', w: 40, v: (x) => x.texto },
-                  { t: 'Respuesta', w: 12, v: (x) => (x.respuesta ? RESPUESTA[x.respuesta] : 'Sin evaluar') },
-                  { t: 'Observación', w: 25, v: (x) => x.observacion ?? '' },
+                  { t: 'Control', w: 17, v: (x) => <CeldaControl c={x.control} /> }, { t: 'Pregunta', w: 35, v: (x) => x.texto },
+                  { t: 'Respuesta', w: 11, v: (x) => (x.respuesta ? RESPUESTA[x.respuesta] : 'Sin evaluar') },
+                  { t: 'Observación', w: 23, v: (x) => x.observacion ?? '' },
                   { t: 'Origen / evid.', w: 14, v: (x) => [x.fuente_dato ? FUENTE_DATO[x.fuente_dato].label : '', x.evidencias.join(', ')].filter(Boolean).join(' · ') || '—' },
                 ]}
                 filas={cat.preguntas} clave={(x, i) => `${i}-${x.texto}`} />
@@ -362,6 +396,17 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
               ]}
               filas={inf.evidencias} clave={(x) => x.codigo} />
           ) : <Text style={s.nota}>No se registraron evidencias.</Text>)}
+          {an.id === 'controles' && (
+            <>
+              <Text style={s.nota}>{NOTA_CONTROLES}</Text>
+              <Tabla
+                cols={[
+                  { t: 'Código', w: 12, v: (x) => x.codigo }, { t: 'Marco', w: 20, v: (x) => nombreMarco(x.marco) },
+                  { t: 'Descripción', w: 68, v: (x) => x.titulo },
+                ]}
+                filas={inf.controlesCitados} clave={(x) => `${x.marco}-${x.codigo}`} />
+            </>
+          )}
         </Page>
       ))}
     </Document>

@@ -7,7 +7,7 @@ import type { Informe } from './modelo'
 
 export type IdSeccion =
   | 'datos' | 'objetivos' | 'alcance' | 'metodologia' | 'resumen' | 'checklist' | 'hallazgos'
-  | 'riesgos' | 'recomendaciones' | 'plan' | 'concienciacion' | 'conclusiones'
+  | 'riesgos' | 'recomendaciones' | 'plan' | 'concienciacion' | 'conclusiones' | 'firmas'
 
 const TITULOS: Record<IdSeccion, string> = {
   datos: 'Datos generales',
@@ -22,20 +22,22 @@ const TITULOS: Record<IdSeccion, string> = {
   plan: 'Plan de tratamiento',
   concienciacion: 'Concienciación: campañas de phishing',
   conclusiones: 'Conclusiones',
+  firmas: 'Firmas y aprobación',
 }
 
 /** Secciones en orden, con su número. La de campañas solo aparece si hay campañas registradas. */
 export function secciones(inf: Informe): { id: IdSeccion; titulo: string }[] {
   const ids: IdSeccion[] = ['datos', 'objetivos', 'alcance', 'metodologia', 'resumen', 'checklist', 'hallazgos',
-    'riesgos', 'recomendaciones', 'plan', ...(inf.campanas.length ? (['concienciacion'] as const) : []), 'conclusiones']
+    'riesgos', 'recomendaciones', 'plan', ...(inf.campanas.length ? (['concienciacion'] as const) : []), 'conclusiones', 'firmas']
   return ids.map((id, i) => ({ id, titulo: `${i + 1}. ${TITULOS[id]}` }))
 }
 
 export function anexos(inf: Informe) {
-  const out: { id: 'checklist' | 'evidencias'; titulo: string }[] = []
+  const out: { id: 'checklist' | 'evidencias' | 'controles'; titulo: string }[] = []
   const letra = () => String.fromCharCode(65 + out.length)
   if (inf.anexoChecklist) out.push({ id: 'checklist', titulo: `Anexo ${letra()}. Checklist completo` })
   if (inf.anexoEvidencias) out.push({ id: 'evidencias', titulo: `Anexo ${letra()}. Registro de evidencias` })
+  if (inf.controlesCitados.length) out.push({ id: 'controles', titulo: `Anexo ${letra()}. Catálogo de controles referenciados` })
   return out
 }
 
@@ -114,3 +116,22 @@ export function periodo(inicio: string | null, fin: string | null) {
 
 export const nombreArchivo = (inf: Informe, ext: 'pdf' | 'docx') =>
   `Informe_${inf.meta.codigo || 'auditoria'}_${fecha(inf.meta.fechaEmision, 'yyyyMMdd')}.${ext}`
+
+// ---------------------------------------------------------------- controles
+type ControlTexto = { codigo: string; titulo: string }
+/** "A.5.15 – Control de acceso": todo código de control se muestra con su descripción. */
+export const etiquetaControl = (c: ControlTexto) => `${c.codigo} – ${c.titulo}`
+export const etiquetaCobit = (cs: ControlTexto[]) => (cs.length ? cs.map(etiquetaControl).join('; ') : 'Sin correspondencia registrada')
+export const nombreMarco = (marco: string) => (marco.startsWith('ISO') ? 'ISO/IEC 27001:2022' : marco.startsWith('COBIT') ? 'COBIT 2019' : marco || '—')
+
+export const NOTA_CONTROLES =
+  'Descripción de cada código de control citado en este informe. Los títulos de ISO/IEC 27001:2022 (Anexo A) son una traducción no oficial y deben verificarse contra la norma licenciada. ' +
+  'Los objetivos de COBIT 2019 se incluyen como complemento; su correspondencia con los controles ISO es orientativa.'
+
+// ---------------------------------------------------------------- firmas
+export const TEXTO_FIRMAS =
+  'Con su firma, las personas indicadas dejan constancia de haber revisado y recibido el presente informe de auditoría.'
+export const NOTA_FIRMAS =
+  'La firma del personal de la organización acredita la recepción del informe y el conocimiento de su contenido.'
+export const COLUMNAS_FIRMA = { nombre: 32, cargo: 23, firma: 29, fecha: 16 } as const
+export const LINEA_FECHA = '___/___/_____'

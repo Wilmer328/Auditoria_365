@@ -56,6 +56,9 @@ try {
   const avisos = page.getByRole('status', { name: 'Advertencias antes de generar' })
   await avisos.waitFor()
   ok((await avisos.textContent()).includes('pendientes de validación no se incluirán'), 'Advierte que los borradores no se incluirán')
+  // Firmante de la organización (los demás quedan en blanco para llenar a mano)
+  await page.fill('#f-nombre-0', 'Firmante E2E')
+  await page.fill('#f-cargo-0', 'Cargo de prueba')
   await page.screenshot({ path: `${out}/23-informes.png` })
 
   const pdf = await descargar('Descargar PDF', 'informe.pdf')
@@ -69,8 +72,12 @@ try {
   ok(w1.bytes.subarray(0, 2).toString() === 'PK', 'Word válido (paquete OOXML)')
   const t1 = await textoDocx(w1.bytes)
   ok(t1.includes('DOCUMENTO DE DEMOSTRACIÓN'), 'Word: aviso de demostración presente')
-  for (const s of ['Datos generales', 'Metodología', 'Resultados del checklist', 'Hallazgos', 'Evaluación de riesgos', 'Plan de tratamiento', 'Conclusiones', 'Anexo A. Checklist completo', 'Anexo B. Registro de evidencias'])
+  for (const s of ['Datos generales', 'Metodología', 'Resultados del checklist', 'Hallazgos', 'Evaluación de riesgos', 'Plan de tratamiento', 'Conclusiones',
+    'Firmas y aprobación', 'Anexo A. Checklist completo', 'Anexo B. Registro de evidencias', 'Anexo C. Catálogo de controles referenciados'])
     ok(t1.includes(s), `Word: sección "${s}"`)
+  ok(t1.includes('Equipo auditor') && t1.includes('Firmante E2E') && t1.includes('Cargo de prueba'), 'Word: firmas del equipo auditor y del personal de la organización')
+  ok(/A\.\d+\.\d+ – \S/.test(t1), 'Word: los códigos ISO aparecen con su descripción')
+  ok(t1.includes('COBIT 2019'), 'Word: incluye la referencia COBIT 2019')
   ok(!t1.includes('Pendiente de validación'), 'Word (por defecto): no incluye hallazgos sin validar')
   ok(t1.includes('no sustituyen el criterio profesional del auditor'), 'Word: aclara que la automatización no sustituye al auditor')
   const zip = await JSZip.loadAsync(w1.bytes)

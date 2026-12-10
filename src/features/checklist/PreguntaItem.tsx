@@ -69,7 +69,10 @@ export function PreguntaItem({ pregunta: p, auditoriaId, editable }: { pregunta:
                 {p.controles.codigo}
               </span>
             )}
-            <p className="text-sm leading-relaxed font-medium text-slate-900">{p.texto}</p>
+            <div className="min-w-0">
+              <p className="text-sm leading-relaxed font-medium text-slate-900">{p.texto}</p>
+              {p.controles && <p className="text-xs text-blue-800">Control {p.controles.codigo}: {p.controles.titulo}</p>}
+            </div>
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {p.guia && (

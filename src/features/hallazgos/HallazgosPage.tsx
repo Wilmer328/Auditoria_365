@@ -79,7 +79,7 @@ export function HallazgosPage() {
                   <Badge tone={TONO[h.estado]}>{ESTADO_HALLAZGO[h.estado]}</Badge>
                   {h.origen === 'sugerido' && <Badge tone="neutral"><Sparkles aria-hidden /> Sugerido</Badge>}
                   <SourceBadge fuente={h.fuente_dato} />
-                  {h.controles && <span className="font-mono text-[11px] text-blue-800" title={h.controles.titulo}>{h.controles.codigo}</span>}
+                  {h.controles && <span className="text-[11px] text-blue-800"><span className="font-mono">{h.controles.codigo}</span> – {h.controles.titulo}</span>}
                 </div>
                 <h3 className="mt-2 text-sm font-semibold text-slate-900">{h.titulo}</h3>
                 {h.condicion && <p className="mt-1 line-clamp-2 text-sm text-slate-600">{h.condicion}</p>}

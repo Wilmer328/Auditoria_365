@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { saveAs } from 'file-saver'
 import { toast } from 'sonner'
-import { AlertTriangle, CheckCircle2, FileDown, FileText, History, Loader2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileDown, FileText, History, Loader2, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { Input } from '@/components/ui/form'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table'
 import { DemoBanner, EmptyState, ErrorState, Loading, PageHeader } from '@/components/shared'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -15,10 +16,34 @@ import { check, supabase } from '@/lib/supabase'
 import { fechaHora } from '@/lib/utils'
 import { cargarDatosInforme } from './cargar'
 import { graficoCumplimiento, graficoRiesgos } from './graficos'
-import { construirInforme, fmt, type OpcionesInforme } from './modelo'
+import { construirInforme, FILAS_FIRMA_EMPRESA, fmt, type FirmanteEmpresa, type OpcionesInforme } from './modelo'
 import { anexos, nombreArchivo, secciones } from './textos'
 
 type Formato = 'pdf' | 'docx'
+type OpcionBooleana = 'incluirBorradores' | 'incluirAnexoChecklist' | 'incluirAnexoEvidencias'
+
+const vacios = (): FirmanteEmpresa[] => Array.from({ length: FILAS_FIRMA_EMPRESA }, () => ({ nombre: '', cargo: '' }))
+
+/** Firmantes de la organización: se recuerdan en este navegador para cada auditoría (no se guardan en la base de datos). */
+function useFirmantes(auditoriaId?: string) {
+  const clave = auditoriaId ? `autoaudit-firmantes-${auditoriaId}` : null
+  const [firmantes, setFirmantes] = useState<FirmanteEmpresa[]>(vacios)
+  useEffect(() => {
+    if (!clave) return
+    try {
+      const guardado = JSON.parse(localStorage.getItem(clave) ?? 'null') as FirmanteEmpresa[] | null
+      setFirmantes(vacios().map((v, i) => ({ nombre: String(guardado?.[i]?.nombre ?? v.nombre), cargo: String(guardado?.[i]?.cargo ?? v.cargo) })))
+    } catch {
+      setFirmantes(vacios())
+    }
+  }, [clave])
+  const cambiar = (i: number, campo: keyof FirmanteEmpresa, valor: string) => {
+    const nuevos = firmantes.map((f, j) => (j === i ? { ...f, [campo]: valor } : f))
+    setFirmantes(nuevos)
+    if (clave) localStorage.setItem(clave, JSON.stringify(nuevos))
+  }
+  return { firmantes, cambiar }
+}
 
 function useHistorialInformes(auditoriaId?: string) {
   return useQuery({
@@ -34,7 +59,9 @@ export function InformesPage() {
   const { activa, cargando } = useAuditoriaActiva()
   const { perfil } = useAuth()
   const qc = useQueryClient()
-  const [op, setOp] = useState<OpcionesInforme>({ incluirBorradores: false, incluirAnexoChecklist: true, incluirAnexoEvidencias: true })
+  const [opBase, setOp] = useState<Omit<OpcionesInforme, 'firmantesEmpresa'>>({ incluirBorradores: false, incluirAnexoChecklist: true, incluirAnexoEvidencias: true })
+  const { firmantes, cambiar } = useFirmantes(activa?.id)
+  const op: OpcionesInforme = useMemo(() => ({ ...opBase, firmantesEmpresa: firmantes }), [opBase, firmantes])
   const nombre = perfil?.nombre ?? 'Usuario'
 
   const datos = useQuery({
@@ -68,9 +95,9 @@ export function InformesPage() {
   if (cargando) return <Loading />
   if (!activa) return <SinAuditoria titulo="Informes" />
 
-  const opcion = (k: keyof OpcionesInforme, label: string, ayuda: string) => (
+  const opcion = (k: OpcionBooleana, label: string, ayuda: string) => (
     <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3 hover:bg-slate-50">
-      <input type="checkbox" className="mt-0.5 accent-blue-600" checked={op[k]} onChange={(e) => setOp({ ...op, [k]: e.target.checked })} />
+      <input type="checkbox" className="mt-0.5 accent-blue-600" checked={opBase[k]} onChange={(e) => setOp({ ...opBase, [k]: e.target.checked })} />
       <span>
         <span className="block text-sm font-medium text-slate-800">{label}</span>
         <span className="block text-xs text-slate-500">{ayuda}</span>
@@ -95,6 +122,29 @@ export function InformesPage() {
                 'Se marcarán como "Pendiente de validación" y el informe llevará un aviso en la portada.')}
               {opcion('incluirAnexoChecklist', 'Anexo: checklist completo', 'Todas las preguntas con su respuesta, observación, origen del dato y evidencias.')}
               {opcion('incluirAnexoEvidencias', 'Anexo: registro de evidencias', 'Listado de evidencias con tipo, fecha, origen y a qué están vinculadas.')}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Firmas del personal de la organización"
+              description="Opcional. Lo que deje en blanco aparecerá como espacio para llenar a mano. El equipo auditor se toma del equipo de la auditoría."
+            />
+            <CardBody className="space-y-2">
+              {firmantes.map((f, i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[auto_1fr_1fr] sm:items-center">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500"><PenLine className="size-3.5" aria-hidden /> Firmante {i + 1}</span>
+                  <Input
+                    id={`f-nombre-${i}`} aria-label={`Nombre del firmante ${i + 1}`} placeholder="Nombre completo" maxLength={120}
+                    value={f.nombre} onChange={(e) => cambiar(i, 'nombre', e.target.value)}
+                  />
+                  <Input
+                    id={`f-cargo-${i}`} aria-label={`Cargo del firmante ${i + 1}`} placeholder="Cargo" maxLength={120}
+                    value={f.cargo} onChange={(e) => cambiar(i, 'cargo', e.target.value)}
+                  />
+                </div>
+              ))}
+              <p className="text-xs text-slate-500">Estos datos solo se recuerdan en este navegador; no se guardan en la base de datos.</p>
             </CardBody>
           </Card>
 
