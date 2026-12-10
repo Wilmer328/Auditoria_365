@@ -5,8 +5,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { supabaseConfigFaltante } from '@/lib/supabase'
+import { recargarPorVersionNueva } from '@/lib/modulos'
 import { router } from '@/app/router'
 import './index.css'
+
+// Archivos precargados de una versión ya reemplazada: recargar para obtener la vigente
+window.addEventListener('vite:preloadError', (e) => {
+  if (recargarPorVersionNueva()) e.preventDefault()
+})
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },

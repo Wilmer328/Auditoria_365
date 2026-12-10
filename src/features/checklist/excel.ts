@@ -1,4 +1,5 @@
 import type { ValorRespuesta } from '@/lib/labels'
+import { importar } from '@/lib/modulos'
 import { COLUMNAS, RESPUESTAS_EXCEL, parsearFilas } from './excel-parse'
 
 export interface FilaExport {
@@ -17,7 +18,7 @@ export interface FilaExport {
 const NAVY = 'FF0B1F3A'
 
 async function libro() {
-  const { default: ExcelJS } = await import('exceljs')
+  const { default: ExcelJS } = await importar(() => import('exceljs'))
   const wb = new ExcelJS.Workbook()
   wb.creator = 'AutoAudit 365'
   wb.created = new Date()

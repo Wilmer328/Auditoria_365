@@ -14,6 +14,7 @@ import { useAuditoriaActiva } from '@/features/auditorias/AuditoriaActiva'
 import { SinAuditoria } from '@/features/hallazgos/HallazgosPage'
 import { check, supabase } from '@/lib/supabase'
 import { fechaHora } from '@/lib/utils'
+import { importar } from '@/lib/modulos'
 import { cargarDatosInforme } from './cargar'
 import { graficoCumplimiento, graficoRiesgos } from './graficos'
 import { construirInforme, FILAS_FIRMA_EMPRESA, fmt, type FirmanteEmpresa, type OpcionesInforme } from './modelo'
@@ -79,8 +80,8 @@ export function InformesPage() {
       const inf = construirInforme(d, op)
       const graficos = { cumplimiento: graficoCumplimiento(inf.cumplimiento.porCategoria), riesgos: graficoRiesgos(inf.riesgosPorNivel) }
       const blob = formato === 'pdf'
-        ? await (await import('./pdf')).generarPdf(inf, graficos)
-        : await (await import('./docx')).generarDocx(inf, graficos)
+        ? await (await importar(() => import('./pdf'))).generarPdf(inf, graficos)
+        : await (await importar(() => import('./docx'))).generarDocx(inf, graficos)
       saveAs(blob, nombreArchivo(inf, formato))
       check(await supabase.from('informes_generados').insert({ auditoria_id: activa!.id, formato }).select('id'))
     },

@@ -14,6 +14,7 @@ import { useAuditoriaActiva } from '@/features/auditorias/AuditoriaActiva'
 import { usePerfiles } from '@/features/auditorias/api'
 import { check, supabase } from '@/lib/supabase'
 import { cn, fechaHora } from '@/lib/utils'
+import { importar } from '@/lib/modulos'
 import { ACCIONES, cambios, MODULOS, nombreCampo, resumen, valorTexto } from './resumen'
 
 const POR_PAGINA = 50
@@ -59,7 +60,7 @@ export function BitacoraPage() {
     setExportando(true)
     try {
       const filas = check(await consulta({ ...f, alcance }, activa?.id).limit(5000))
-      const { default: ExcelJS } = await import('exceljs')
+      const { default: ExcelJS } = await importar(() => import('exceljs'))
       const wb = new ExcelJS.Workbook()
       wb.creator = 'AutoAudit 365'
       const ws = wb.addWorksheet('Bitácora')
