@@ -10,7 +10,7 @@ import type { Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
   anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TINTE_RIESGO,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS, TINTE_RIESGO,
 } from './textos'
 
 // Sin división de palabras con guion (el algoritmo por defecto es para inglés)
@@ -359,12 +359,6 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
         <Text style={s.h1} minPresenceAhead={80}>{S.conclusiones}</Text>
         {inf.conclusiones.automatico && <Aviso color="#2563eb">{AVISO_AUTOMATICO}</Aviso>}
         <Parrafos texto={inf.conclusiones.texto} />
-
-        <Text style={s.h1} break>{S.firmas}</Text>
-        <Text style={s.p}>{TEXTO_FIRMAS}</Text>
-        <TablaFirmas titulo="Equipo auditor" colCargo="Papel en la auditoría" filas={inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))} />
-        <TablaFirmas titulo={`Personal de ${m.empresa || 'la organización'}`} colCargo="Cargo" filas={inf.firmas.empresa} />
-        <Text style={s.nota}>{NOTA_FIRMAS}</Text>
       </Page>
 
       {/* ---------------- Anexos */}
@@ -409,6 +403,16 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
           )}
         </Page>
       ))}
+
+      {/* ---------------- Firmas: última página del documento */}
+      <Page size="A4" style={s.page}>
+        <Marco />
+        <Text style={s.h1}>{TITULO_FIRMAS}</Text>
+        <Text style={s.p}>{TEXTO_FIRMAS}</Text>
+        <TablaFirmas titulo="Equipo auditor" colCargo="Papel en la auditoría" filas={inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))} />
+        <TablaFirmas titulo={`Personal de ${m.empresa || 'la organización'}`} colCargo="Cargo" filas={inf.firmas.empresa} />
+        <Text style={s.nota}>{NOTA_FIRMAS}</Text>
+      </Page>
     </Document>
   )
 }

@@ -7,7 +7,7 @@ import type { Informe } from './modelo'
 
 export type IdSeccion =
   | 'datos' | 'objetivos' | 'alcance' | 'metodologia' | 'resumen' | 'checklist' | 'hallazgos'
-  | 'riesgos' | 'recomendaciones' | 'plan' | 'concienciacion' | 'conclusiones' | 'firmas'
+  | 'riesgos' | 'recomendaciones' | 'plan' | 'concienciacion' | 'conclusiones'
 
 const TITULOS: Record<IdSeccion, string> = {
   datos: 'Datos generales',
@@ -22,13 +22,12 @@ const TITULOS: Record<IdSeccion, string> = {
   plan: 'Plan de tratamiento',
   concienciacion: 'Concienciación: campañas de phishing',
   conclusiones: 'Conclusiones',
-  firmas: 'Firmas y aprobación',
 }
 
 /** Secciones en orden, con su número. La de campañas solo aparece si hay campañas registradas. */
 export function secciones(inf: Informe): { id: IdSeccion; titulo: string }[] {
   const ids: IdSeccion[] = ['datos', 'objetivos', 'alcance', 'metodologia', 'resumen', 'checklist', 'hallazgos',
-    'riesgos', 'recomendaciones', 'plan', ...(inf.campanas.length ? (['concienciacion'] as const) : []), 'conclusiones', 'firmas']
+    'riesgos', 'recomendaciones', 'plan', ...(inf.campanas.length ? (['concienciacion'] as const) : []), 'conclusiones']
   return ids.map((id, i) => ({ id, titulo: `${i + 1}. ${TITULOS[id]}` }))
 }
 
@@ -129,6 +128,8 @@ export const NOTA_CONTROLES =
   'Los objetivos de COBIT 2019 se incluyen como complemento; su correspondencia con los controles ISO es orientativa.'
 
 // ---------------------------------------------------------------- firmas
+/** La sección de firmas cierra el documento: va después de todos los anexos. */
+export const TITULO_FIRMAS = 'Firmas y aprobación'
 export const TEXTO_FIRMAS =
   'Con su firma, las personas indicadas dejan constancia de haber revisado y recibido el presente informe de auditoría.'
 export const NOTA_FIRMAS =

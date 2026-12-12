@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { construirInforme, type DatosInforme } from './modelo'
-import { anexos, secciones } from './textos'
+import { anexos, secciones, TITULO_FIRMAS } from './textos'
 
 const base: DatosInforme = {
   auditoria: {
@@ -92,6 +92,8 @@ describe('Modelo del informe', () => {
       { nombre: 'Ana', papel: 'Auditor líder' }, { nombre: 'Beatriz', papel: 'Auditor' }, { nombre: '', papel: '' },
     ])
     expect(inf.firmas.empresa).toEqual([{ nombre: 'Carlos', cargo: 'Gerente' }, { nombre: '', cargo: '' }, { nombre: '', cargo: '' }])
-    expect(secciones(inf).at(-1)?.titulo).toBe('12. Firmas y aprobación')
+    // Las firmas no son una sección numerada: cierran el documento después de los anexos
+    expect(secciones(inf).map((x) => x.titulo)).not.toContain(TITULO_FIRMAS)
+    expect(secciones(inf).at(-1)?.titulo).toBe('11. Conclusiones')
   })
 })

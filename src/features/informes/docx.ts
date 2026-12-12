@@ -12,7 +12,7 @@ import { dataUrlABytes, type Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
   anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TINTE_RIESGO,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS, TINTE_RIESGO,
 } from './textos'
 
 const NAVY = '0F1E3D'
@@ -324,12 +324,6 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
     h1(S.conclusiones),
     ...(inf.conclusiones.automatico ? [aviso(AVISO_AUTOMATICO, '#2563eb')] : []),
     ...parrafos(inf.conclusiones.texto),
-
-    h1(S.firmas, true),
-    p(TEXTO_FIRMAS, { align: AlignmentType.JUSTIFIED }),
-    ...tablaFirmas('Equipo auditor', 'Papel en la auditoría', inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))),
-    ...tablaFirmas(`Personal de ${m.empresa || 'la organización'}`, 'Cargo', inf.firmas.empresa),
-    nota(NOTA_FIRMAS),
   ]
 
   const anexosDoc = anexos(inf).flatMap((an) => [
@@ -373,6 +367,15 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
         : [nota('No se registraron evidencias.')]),
   ])
 
+  // Firmas: cierran el documento, después de todos los anexos
+  const firmasDoc = [
+    h1(TITULO_FIRMAS, true),
+    p(TEXTO_FIRMAS, { align: AlignmentType.JUSTIFIED }),
+    ...tablaFirmas('Equipo auditor', 'Papel en la auditoría', inf.firmas.auditores.map((x) => ({ nombre: x.nombre, cargo: x.papel }))),
+    ...tablaFirmas(`Personal de ${m.empresa || 'la organización'}`, 'Cargo', inf.firmas.empresa),
+    nota(NOTA_FIRMAS),
+  ]
+
   const encabezado = new Header({
     children: [
       ...(m.esDemo ? [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'DOCUMENTO DE DEMOSTRACIÓN — DATOS FICTICIOS', bold: true, color: 'DC3C3D', size: 16 })] })] : []),
@@ -410,7 +413,7 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1417, bottom: 1417, left: 1417, right: 1417 } } },
       headers: { default: encabezado },
       footers: { default: pie },
-      children: [...portada, ...cuerpo, ...anexosDoc],
+      children: [...portada, ...cuerpo, ...anexosDoc, ...firmasDoc],
     }],
   })
   return Packer.toBlob(doc)

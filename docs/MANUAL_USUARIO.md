@@ -160,14 +160,15 @@ En **Informes**:
 10. Plan de tratamiento
 11. Concienciación: campañas de phishing (solo si hay campañas registradas)
 12. Conclusiones
-13. **Firmas y aprobación**, con dos bloques:
-    - **Equipo auditor:** los líderes y auditores del equipo de la auditoría.
-    - **Personal de la organización:** 3 filas con nombre, cargo, firma y fecha.
 
 Los anexos llevan letras consecutivas según cuáles se incluyan:
 - **Checklist completo:** cada pregunta con su código de control y su descripción.
 - **Registro de evidencias.**
 - **Catálogo de controles referenciados:** el código y la descripción de cada control ISO/IEC 27001:2022 y de cada objetivo COBIT 2019 citado en el informe.
+
+**Firmas y aprobación** es la **última página del documento**, después de todos los anexos, con dos bloques:
+- **Equipo auditor:** los líderes y auditores del equipo de la auditoría.
+- **Personal de la organización:** 3 filas con nombre, cargo, firma y fecha.
 
 > Los títulos de ISO/IEC 27001:2022 son una traducción no oficial y deben verificarse contra la norma licenciada. La correspondencia entre ISO y COBIT 2019 es orientativa. La app usa **COBIT 2019** (por ejemplo `DSS05 – Gestionar los servicios de seguridad`), no la nomenclatura de COBIT 4.1 (como `DS5`).
 

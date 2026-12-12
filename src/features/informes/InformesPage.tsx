@@ -18,7 +18,7 @@ import { importar } from '@/lib/modulos'
 import { cargarDatosInforme } from './cargar'
 import { graficoCumplimiento, graficoRiesgos } from './graficos'
 import { construirInforme, FILAS_FIRMA_EMPRESA, fmt, type FirmanteEmpresa, type OpcionesInforme } from './modelo'
-import { anexos, nombreArchivo, secciones } from './textos'
+import { anexos, nombreArchivo, secciones, TITULO_FIRMAS } from './textos'
 
 type Formato = 'pdf' | 'docx'
 type OpcionBooleana = 'incluirBorradores' | 'incluirAnexoChecklist' | 'incluirAnexoEvidencias'
@@ -173,6 +173,7 @@ export function InformesPage() {
                     <li className="text-slate-500">Portada</li>
                     {secciones(vista).map((s) => <li key={s.id}>{s.titulo}</li>)}
                     {anexos(vista).map((a) => <li key={a.id}>{a.titulo}</li>)}
+                    <li>{TITULO_FIRMAS}</li>
                   </ol>
                 </>
               )}

@@ -86,8 +86,9 @@ navegador con los datos vigentes de la auditoría activa y cada emisión queda r
 
 - Secciones: portada, datos generales, objetivos, alcance, metodología (fórmulas y escala), resumen ejecutivo,
   resultados del checklist con gráfico, hallazgos (condición/criterio/causa/efecto), matriz y registro de riesgos,
-  recomendaciones, plan de tratamiento, campañas de phishing (si hay), conclusiones y **firmas y aprobación**;
-  anexos opcionales del checklist completo y del registro de evidencias, y anexo del catálogo de controles referenciados.
+  recomendaciones, plan de tratamiento, campañas de phishing (si hay) y conclusiones; anexos opcionales del checklist
+  completo y del registro de evidencias, y anexo del catálogo de controles referenciados. La página de **firmas y
+  aprobación** cierra el documento, después de todos los anexos.
 - **Firmas**: bloque del equipo auditor (líderes y auditores del equipo de la auditoría) y 3 filas para el personal de la
   organización (nombre y cargo opcionales en la pantalla de Informes; lo vacío queda para llenar a mano).
 - **Códigos con descripción**: cada control se muestra como `código – descripción` (p. ej. `A.5.16 – Gestión de

@@ -75,6 +75,8 @@ try {
   for (const s of ['Datos generales', 'Metodología', 'Resultados del checklist', 'Hallazgos', 'Evaluación de riesgos', 'Plan de tratamiento', 'Conclusiones',
     'Firmas y aprobación', 'Anexo A. Checklist completo', 'Anexo B. Registro de evidencias', 'Anexo C. Catálogo de controles referenciados'])
     ok(t1.includes(s), `Word: sección "${s}"`)
+  ok(t1.lastIndexOf('Firmas y aprobación') > t1.lastIndexOf('Catálogo de controles referenciados') && t1.lastIndexOf('Firmas y aprobación') > t1.lastIndexOf('Registro de evidencias'),
+    'Word: la sección de firmas está al final del documento, después de los anexos')
   ok(t1.includes('Equipo auditor') && t1.includes('Firmante E2E') && t1.includes('Cargo de prueba'), 'Word: firmas del equipo auditor y del personal de la organización')
   ok(/A\.\d+\.\d+ – \S/.test(t1), 'Word: los códigos ISO aparecen con su descripción')
   ok(t1.includes('COBIT 2019'), 'Word: incluye la referencia COBIT 2019')
