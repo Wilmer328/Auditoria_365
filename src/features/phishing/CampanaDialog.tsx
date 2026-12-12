@@ -62,7 +62,7 @@ export function CampanaDialog({ open, onOpenChange, auditoriaId, campana: c, edi
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="lg"
       title={c ? c.nombre : 'Registrar campaña'}
-      description="Registre los resultados de una campaña ejecutada con una herramienta autorizada. AutoAudit 365 no envía correos."
+      description="Registre los resultados de una campaña ejecutada con una herramienta autorizada. Cotejo no envía correos."
       footer={editable ? (
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancelar</Button>

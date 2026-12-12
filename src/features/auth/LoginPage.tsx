@@ -44,7 +44,7 @@ export function LoginPage() {
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-900 p-12 text-white lg:flex">
         <div className="flex items-center gap-2.5">
           <Logo />
-          <span className="text-lg font-semibold tracking-tight">AutoAudit 365</span>
+          <span className="text-lg font-semibold tracking-tight">Cotejo</span>
         </div>
         <div className="max-w-lg">
           <h1 className="text-3xl leading-tight font-semibold">
@@ -74,7 +74,7 @@ export function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <Logo />
-            <span className="text-lg font-semibold tracking-tight text-navy-900">AutoAudit 365</span>
+            <span className="text-lg font-semibold tracking-tight text-navy-900">Cotejo</span>
           </div>
           <h2 className="text-xl font-semibold text-navy-900">Iniciar sesión</h2>
           <p className="mt-1 text-sm text-slate-500">Ingrese con su cuenta autorizada.</p>

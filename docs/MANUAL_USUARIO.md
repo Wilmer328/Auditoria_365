@@ -1,6 +1,6 @@
-# Manual de usuario · AutoAudit 365
+# Manual de usuario · Cotejo
 
-AutoAudit 365 es una plataforma para **realizar auditorías de seguridad de la información** basadas en **ISO/IEC 27001:2022**, complementada con **COBIT 2019**. Reúne en un solo lugar:
+Cotejo es una plataforma para **realizar auditorías de seguridad de la información** basadas en **ISO/IEC 27001:2022**, complementada con **COBIT 2019**. Reúne en un solo lugar:
 
 - el checklist,
 - las evidencias,

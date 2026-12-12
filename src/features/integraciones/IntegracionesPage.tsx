@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/shared'
 
 /**
- * Página informativa. AutoAudit 365 no tiene integraciones configuradas y no simula conexiones:
+ * Página informativa. Cotejo no tiene integraciones configuradas y no simula conexiones:
  * toda la evidencia se obtiene y carga manualmente por el auditor.
  */
 interface Integracion {
@@ -72,7 +72,7 @@ export function IntegracionesPage() {
       <div className="mb-6 grid gap-3 md:grid-cols-3">
         <Card className="p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-navy-900"><CircleSlash className="size-4 text-slate-500" /> Ninguna integración configurada</p>
-          <p className="mt-1 text-xs text-slate-600">AutoAudit 365 no se conecta a sistemas externos ni simula esas conexiones. Toda la evidencia la carga el auditor.</p>
+          <p className="mt-1 text-xs text-slate-600">Cotejo no se conecta a sistemas externos ni simula esas conexiones. Toda la evidencia la carga el auditor.</p>
         </Card>
         <Card className="p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-navy-900"><KeyRound className="size-4 text-slate-500" /> Credenciales fuera del navegador</p>

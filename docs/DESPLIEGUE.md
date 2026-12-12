@@ -1,4 +1,4 @@
-# Despliegue de AutoAudit 365 en la nube
+# Despliegue de Cotejo en la nube
 
 Esta guía publica la aplicación usando dos servicios con plan gratuito:
 
@@ -64,7 +64,7 @@ En **Authentication** del panel de Supabase:
 | Sign In / Providers → Email → *Confirm email* | **Desactivado** (ver nota) | Las cuentas las crea el administrador |
 
 **Sobre la confirmación por correo.** El servidor de correo incluido en Supabase tiene un límite de
-envío muy bajo y está pensado solo para pruebas. Como en AutoAudit 365 las cuentas las crea el
+envío muy bajo y está pensado solo para pruebas. Como en Cotejo las cuentas las crea el
 administrador con una contraseña temporal, se recomienda **desactivar** *Confirm email*. Si la
 organización quiere confirmación por correo, primero debe configurar su propio servidor SMTP en
 *Authentication → Emails → SMTP Settings*.
@@ -90,7 +90,7 @@ entran como *Consulta*. Por eso, cree su cuenta de inmediato y antes de comparti
    ```bash
    git init
    git add .
-   git commit -m "AutoAudit 365"
+   git commit -m "Cotejo"
    git branch -M main
    git remote add origin https://github.com/<usuario>/autoaudit-365.git
    git push -u origin main

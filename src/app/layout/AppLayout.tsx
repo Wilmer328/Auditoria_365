@@ -59,7 +59,7 @@ function BarraPrincipal({ menuAbierto, onMenu }: { menuAbierto: boolean; onMenu:
         <NavLink to="/" className="flex shrink-0 items-center gap-2.5">
           <Logo className="size-8" fondo="#3a4048" />
           <span className="leading-tight">
-            <span className="block text-sm font-semibold text-white">AutoAudit 365</span>
+            <span className="block text-sm font-semibold text-white">Cotejo</span>
             <span className="hidden text-[11px] text-slate-400 sm:block">ISO/IEC 27001:2022 · COBIT 2019</span>
           </span>
         </NavLink>

@@ -219,7 +219,7 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
   const c = inf.cumplimiento.conteo
 
   const portada = [
-    p('AUTOAUDIT 365', { color: '2563EB', bold: true, size: 20, after: 600 }),
+    p('COTEJO', { color: '2563EB', bold: true, size: 20, after: 600 }),
     p('Informe de auditoría de seguridad de la información', { bold: true, size: 48, color: NAVY, after: 200 }),
     p(m.titulo, { size: 28, color: SUAVE, after: 480 }),
     ...(m.esDemo ? [aviso(AVISO_DEMO, '#dc3c3d')] : []),
@@ -420,7 +420,7 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
       ...(m.esDemo ? [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'DOCUMENTO DE DEMOSTRACIÓN — DATOS FICTICIOS', bold: true, color: 'DC3C3D', size: 16 })] })] : []),
       new Paragraph({
         border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: LINEA, space: 4 } },
-        children: [new TextRun({ text: `AutoAudit 365 · Informe de auditoría ${m.codigo} · ${m.empresa}`, size: 16, color: SUAVE })],
+        children: [new TextRun({ text: `Cotejo · Informe de auditoría ${m.codigo} · ${m.empresa}`, size: 16, color: SUAVE })],
       }),
     ],
   })
@@ -435,9 +435,9 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
   })
 
   const doc = new Document({
-    creator: 'AutoAudit 365',
+    creator: 'Cotejo',
     title: `Informe ${m.codigo} — ${m.titulo}`,
-    description: 'Informe de auditoría generado por AutoAudit 365',
+    description: 'Informe de auditoría generado por Cotejo',
     styles: {
       default: { document: { run: { font: 'Calibri', size: 20 } } },
       paragraphStyles: [

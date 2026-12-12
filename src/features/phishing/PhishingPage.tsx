@@ -55,7 +55,7 @@ export function PhishingPage() {
       <div className="mb-4 flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900" role="note">
         <Info className="mt-0.5 size-4 shrink-0" />
         <p>
-          AutoAudit 365 <strong>no envía correos ni ejecuta campañas</strong>. Aquí se registran los resultados de campañas realizadas
+          Cotejo <strong>no envía correos ni ejecuta campañas</strong>. Aquí se registran los resultados de campañas realizadas
           con una herramienta externa y con <strong>autorización formal</strong> de la organización.
         </p>
       </div>
