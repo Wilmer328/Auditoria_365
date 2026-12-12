@@ -112,12 +112,14 @@ export function LoginPage() {
   )
 }
 
-export function Logo({ className = 'size-8', fondo = '#13294b', trazo = '#60a5fa' }: { className?: string; fondo?: string; trazo?: string }) {
+/** Logo: lupa con un check (revisar y verificar), en gris carbón y vino. Mismo diseño que public/favicon.svg. */
+export function Logo({ className = 'size-8', fondo = '#2b3036', trazo = '#e8c4ca' }: { className?: string; fondo?: string; trazo?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
       <rect width="32" height="32" rx="7" fill={fondo} />
-      <path d="M16 6l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V9z" fill="none" stroke={trazo} strokeWidth="2" />
-      <path d="M12 16l3 3 5-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="14" cy="14" r="7.5" fill="none" stroke={trazo} strokeWidth="2.2" />
+      <path d="M10.6 14.3l2.4 2.4 4.4-4.9" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.6 19.6l5.2 5.2" stroke={trazo} strokeWidth="3.2" strokeLinecap="round" />
     </svg>
   )
 }
