@@ -41,7 +41,7 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(420px,520px)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-900 p-12 text-white lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-vino-800 p-12 text-white lg:flex">
         <div className="flex items-center gap-2.5">
           <Logo />
           <span className="text-lg font-semibold tracking-tight">VeriControl</span>
@@ -50,11 +50,11 @@ export function LoginPage() {
           <h1 className="text-3xl leading-tight font-semibold">
             Auditoría informática automatizada, trazable y basada en evidencias.
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-300">
+          <p className="mt-4 text-sm leading-relaxed text-white/80">
             Gestione auditorías, checklists ISO/IEC 27001:2022, riesgos, hallazgos e informes profesionales desde una
             sola plataforma. El criterio del auditor siempre valida los resultados.
           </p>
-          <ul className="mt-8 grid gap-3 text-sm text-slate-200">
+          <ul className="mt-8 grid gap-3 text-sm text-white/90">
             {[
               'Cálculo automático de cumplimiento',
               'Matriz de riesgos probabilidad × impacto',
@@ -62,12 +62,12 @@ export function LoginPage() {
               'Informes en PDF y Word',
             ].map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-blue-300" aria-hidden /> {t}
+                <ShieldCheck className="size-4 text-vino-200" aria-hidden /> {t}
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-xs text-slate-400">Proyecto académico · Auditoría Informática · CEUTEC Honduras</p>
+        <p className="text-xs text-white/65">Proyecto académico · Auditoría Informática · CEUTEC Honduras</p>
       </aside>
 
       <main className="flex items-center justify-center bg-white px-6 py-12">
