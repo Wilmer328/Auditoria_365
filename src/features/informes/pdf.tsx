@@ -198,7 +198,7 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
   const Marco = () => (
     <>
       <View style={s.header} fixed>
-        <Text>Cotejo · Informe de auditoría {m.codigo}</Text>
+        <Text>VeriControl · Informe de auditoría {m.codigo}</Text>
         <Text>{m.empresa}</Text>
       </View>
       <View style={s.footer} fixed>
@@ -210,11 +210,11 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
   )
 
   return (
-    <Document title={`Informe ${m.codigo} — ${m.titulo}`} author={m.generadoPor} creator="Cotejo" producer="Cotejo" language="es">
+    <Document title={`Informe ${m.codigo} — ${m.titulo}`} author={m.generadoPor} creator="VeriControl" producer="VeriControl" language="es">
       {/* ---------------- Portada */}
       <Page size="A4" style={[s.page, { paddingTop: 0, paddingHorizontal: 0 }]}>
         <View style={{ backgroundColor: NAVY, paddingHorizontal: 50, paddingTop: 70, paddingBottom: 40 }}>
-          <Text style={{ color: '#93c5fd', fontSize: 10, letterSpacing: 2 }}>COTEJO</Text>
+          <Text style={{ color: '#93c5fd', fontSize: 10, letterSpacing: 2 }}>VERICONTROL</Text>
           <Text style={{ color: '#ffffff', fontSize: 26, fontFamily: 'Helvetica-Bold', marginTop: 18, lineHeight: 1.2 }}>Informe de auditoría de seguridad de la información</Text>
           <Text style={{ color: '#cbd5e1', fontSize: 13, marginTop: 10 }}>{m.titulo}</Text>
         </View>

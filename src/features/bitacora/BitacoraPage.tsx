@@ -62,7 +62,7 @@ export function BitacoraPage() {
       const filas = check(await consulta({ ...f, alcance }, activa?.id).limit(5000))
       const { default: ExcelJS } = await importar(() => import('exceljs'))
       const wb = new ExcelJS.Workbook()
-      wb.creator = 'Cotejo'
+      wb.creator = 'VeriControl'
       const ws = wb.addWorksheet('Bitácora')
       ws.columns = [
         { header: 'Fecha', key: 'fecha', width: 20 }, { header: 'Usuario', key: 'usuario', width: 28 },

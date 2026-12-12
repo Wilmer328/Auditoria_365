@@ -1,6 +1,6 @@
 import type { ValorRespuesta } from '@/lib/labels'
 
-/** Columnas del formato Excel de Cotejo (en este orden). */
+/** Columnas del formato Excel de VeriControl (en este orden). */
 export const COLUMNAS = [
   { clave: 'id', titulo: 'ID (no modificar)', ancho: 12 },
   { clave: 'categoria', titulo: 'Categoría', ancho: 26 },

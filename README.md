@@ -1,4 +1,4 @@
-# Cotejo
+# VeriControl
 
 Plataforma web para automatizar actividades repetitivas de una auditoría informática
 (ISO/IEC 27001:2022 complementada con COBIT 2019). Proyecto académico · CEUTEC Honduras.

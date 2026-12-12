@@ -20,7 +20,7 @@ const NAVY = 'FF0B1F3A'
 async function libro() {
   const { default: ExcelJS } = await importar(() => import('exceljs'))
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'Cotejo'
+  wb.creator = 'VeriControl'
   wb.created = new Date()
   return wb
 }
@@ -89,13 +89,13 @@ function hojaInstrucciones(wb: Libro) {
   const ws = wb.addWorksheet('Instrucciones')
   ws.getColumn(1).width = 110
   const lineas = [
-    ['Cómo usar este archivo con Cotejo', true],
+    ['Cómo usar este archivo con VeriControl', true],
     ['1. Complete o agregue preguntas en la hoja "Checklist". Solo la columna "Pregunta" es obligatoria.', false],
     ['2. "Respuesta": use la lista desplegable (Cumple, No cumple, En proceso, No aplica). Déjela vacía si aún no se evalúa.', false],
     ['3. "Control ISO 27001": código del Anexo A de ISO/IEC 27001:2022, por ejemplo A.5.15 o A.8.13.', false],
     ['4. "Probabilidad" e "Impacto" (1 a 5) se usan para sugerir el nivel de riesgo cuando la respuesta sea "No cumple".', false],
     ['5. No modifique la columna "ID": permite actualizar las respuestas de preguntas existentes al volver a importar.', false],
-    ['6. En Cotejo: Checklist → Excel → Importar. Las preguntas nuevas se agregan y las existentes actualizan su respuesta.', false],
+    ['6. En VeriControl: Checklist → Excel → Importar. Las preguntas nuevas se agregan y las existentes actualizan su respuesta.', false],
     ['', false],
     ['El cumplimiento se calcula excluyendo las preguntas "No aplica" y las que no tienen respuesta.', false],
     ['Las respuestas "No cumple" generan hallazgos y riesgos en borrador que el auditor debe validar.', false],
@@ -116,7 +116,7 @@ export async function exportarChecklist(nombreArchivo: string, titulo: string, f
 
 export async function descargarFormato() {
   const wb = await libro()
-  hojaChecklist(wb, 'Formato de checklist · Cotejo', [
+  hojaChecklist(wb, 'Formato de checklist · VeriControl', [
     {
       id: '', categoria: 'Respaldos y continuidad', control: 'A.8.13',
       pregunta: '¿Se realizan copias de seguridad periódicas de la información importante?',
@@ -131,7 +131,7 @@ export async function descargarFormato() {
     },
   ])
   hojaInstrucciones(wb)
-  descargar(await wb.xlsx.writeBuffer() as ArrayBuffer, 'formato-checklist-cotejo.xlsx')
+  descargar(await wb.xlsx.writeBuffer() as ArrayBuffer, 'formato-checklist-vericontrol.xlsx')
 }
 
 /** Lee la primera hoja que contenga la columna "Pregunta". */
