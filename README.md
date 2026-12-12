@@ -1,7 +1,7 @@
 # VeriControl
 
-Plataforma web para automatizar actividades repetitivas de una auditoría informática
-(ISO/IEC 27001:2022 complementada con COBIT 2019). Proyecto académico · CEUTEC Honduras.
+**VeriControl** es una plataforma web para automatizar actividades repetitivas de una auditoría
+informática (ISO/IEC 27001:2022 complementada con COBIT 2019). Proyecto académico · CEUTEC Honduras.
 
 > Los datos de la auditoría de Empire Electronics incluidos en el sistema son **de demostración**.
 > Cada dato indica su origen: **Reportado** (informado por la empresa, sin verificar),
