@@ -112,11 +112,11 @@ export function LoginPage() {
   )
 }
 
-export function Logo({ className = 'size-8' }: { className?: string }) {
+export function Logo({ className = 'size-8', fondo = '#13294b', trazo = '#60a5fa' }: { className?: string; fondo?: string; trazo?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="#13294b" />
-      <path d="M16 6l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V9z" fill="none" stroke="#60a5fa" strokeWidth="2" />
+      <rect width="32" height="32" rx="7" fill={fondo} />
+      <path d="M16 6l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V9z" fill="none" stroke={trazo} strokeWidth="2" />
       <path d="M12 16l3 3 5-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )

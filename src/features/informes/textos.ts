@@ -69,14 +69,6 @@ export const ESCALA_NIVELES: { nivel: NivelRiesgo; rango: string }[] = [
 
 export const ESCALAS = { probabilidad: ESCALA_PROBABILIDAD, impacto: ESCALA_IMPACTO }
 
-/** Tonos claros de la paleta de estado para fondos de celda (el texto se mantiene oscuro). */
-export const TINTE_RIESGO: Record<NivelRiesgo, string> = {
-  bajo: '#d7f3dc',
-  medio: '#fef0c7',
-  alto: '#fde2d4',
-  critico: '#f8d3d3',
-}
-
 export function datosGenerales(inf: Informe): [string, string][] {
   const m = inf.meta
   return [

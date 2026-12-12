@@ -12,8 +12,9 @@ import { dataUrlABytes, type Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
   anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS, TINTE_RIESGO,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS,
 } from './textos'
+import { codigosCelda, CONTORNO_MATRIZ, fronteras, RAMPA_MATRIZ, RANGO_NIVEL } from '@/lib/matriz'
 
 const NAVY = '0F1E3D'
 const SUAVE = '64748B'
@@ -130,44 +131,85 @@ const celdaControl = (c: { codigo: string; titulo: string } | null): Paragraph[]
        new Paragraph({ children: [new TextRun({ text: c.titulo, size: 15, color: SUAVE })] })]
     : [new Paragraph({ children: [new TextRun({ text: '—', size: 18 })] })]
 
-function matriz(m: number[][]) {
+/** Matriz 5×5 con escala de un solo tono, contorno entre zonas de nivel y códigos de riesgo en cada celda. */
+function matriz(codigos: string[][][]) {
+  const fina = { style: BorderStyle.SINGLE, size: 4, color: 'D9C3C7' }
+  const gruesa = { style: BorderStyle.SINGLE, size: 18, color: hex(CONTORNO_MATRIZ) }
+  const nada = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
   const fila = (p: number) =>
     new TableRow({
       cantSplit: true,
       children: [
-        celda([new Paragraph({ children: [new TextRun({ text: `${p} · ${ESCALAS.probabilidad[p - 1].label}`, size: 16, color: SUAVE })] })], 20),
+        new TableCell({
+          width: { size: 20, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.CENTER,
+          borders: { top: nada, bottom: nada, left: nada, right: nada },
+          children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: `${ESCALAS.probabilidad[p - 1].label} · ${p}`, size: 16, color: SUAVE })] })],
+        }),
         ...[1, 2, 3, 4, 5].map((i) => {
-          const n = m[p - 1][i - 1]
           const nivel = nivelDesdePuntaje(p * i)
+          const f = fronteras(p, i)
+          const { visibles, resto } = codigosCelda(codigos[p - 1][i - 1], 3)
           return new TableCell({
             width: { size: 16, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
-            shading: { type: ShadingType.CLEAR, fill: hex(TINTE_RIESGO[nivel]), color: 'auto' },
-            margins: { top: 120, bottom: 120 },
-            children: [new Paragraph({
-              alignment: AlignmentType.CENTER,
-              children: [new TextRun(n
-                ? { text: String(n), bold: true, size: 24 }
-                : { text: String(p * i), size: 14, color: '94A3B8' })],
-            })],
+            shading: { type: ShadingType.CLEAR, fill: hex(RAMPA_MATRIZ[nivel]), color: 'auto' },
+            margins: { top: 40, bottom: 60, left: 50, right: 50 },
+            borders: {
+              top: p < 5 && f.arriba ? gruesa : fina,
+              right: i < 5 && f.derecha ? gruesa : fina,
+              bottom: fina,
+              left: fina,
+            },
+            children: [
+              new Paragraph({ children: [new TextRun({ text: String(p * i), size: 12, color: '475569' })] }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 60 },
+                children: visibles.length
+                  ? [
+                      ...visibles.flatMap((c, k) => [
+                        ...(k ? [new TextRun({ text: ' ', size: 15 })] : []),
+                        new TextRun({ text: ` ${c} `, bold: true, size: 15, font: 'Consolas', shading: { type: ShadingType.CLEAR, fill: 'FFFFFF', color: 'auto' } }),
+                      ]),
+                      ...(resto ? [new TextRun({ text: ` +${resto}`, bold: true, size: 15 })] : []),
+                    ]
+                  : [new TextRun({ text: ' ', size: 15 })],
+              }),
+            ],
           })
         }),
       ],
     })
-  return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    borders: bordes,
-    rows: [
-      ...[5, 4, 3, 2, 1].map(fila),
-      new TableRow({
-        children: [
-          celda([new Paragraph({ children: [new TextRun({ text: 'P \\ I', size: 16, color: SUAVE })] })], 20),
-          ...[1, 2, 3, 4, 5].map((i) =>
-            celda([new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${i} · ${ESCALAS.impacto[i - 1].label}`, size: 16, color: SUAVE })] })], 16)),
-        ],
-      }),
+  const filaImpacto = new TableRow({
+    children: [
+      new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, borders: { top: nada, bottom: nada, left: nada, right: nada }, children: [new Paragraph('')] }),
+      ...[1, 2, 3, 4, 5].map((i) =>
+        new TableCell({
+          width: { size: 16, type: WidthType.PERCENTAGE }, borders: { top: fina, bottom: nada, left: nada, right: nada },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${i} · ${ESCALAS.impacto[i - 1].label}`, size: 16, color: SUAVE })] })],
+        })),
     ],
   })
+  const escala = new Table({
+    width: { size: 80, type: WidthType.PERCENTAGE },
+    alignment: AlignmentType.RIGHT,
+    rows: [new TableRow({
+      children: ESCALA_NIVELES.map((e, idx) => new TableCell({
+        width: { size: 25, type: WidthType.PERCENTAGE },
+        shading: { type: ShadingType.CLEAR, fill: hex(RAMPA_MATRIZ[e.nivel]), color: 'auto' },
+        borders: { top: fina, bottom: fina, right: fina, left: idx ? gruesa : fina },
+        children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
+          new TextRun({ text: NIVEL_RIESGO[e.nivel], bold: true, size: 16 }), new TextRun({ text: `  ${RANGO_NIVEL[e.nivel]}`, size: 16 }),
+        ] })],
+      })),
+    })],
+  })
+  return [
+    new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 60 }, children: [new TextRun({ text: 'PROBABILIDAD ↓', bold: true, size: 15, color: SUAVE })] }),
+    new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [...[5, 4, 3, 2, 1].map(fila), filaImpacto] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 40, after: 120 }, indent: { left: 1800 }, children: [new TextRun({ text: 'IMPACTO →', bold: true, size: 15, color: SUAVE })] }),
+    escala,
+  ]
 }
 
 // ------------------------------------------------------------ documento
@@ -256,13 +298,10 @@ export async function generarDocx(inf: Informe, graficos: { cumplimiento: Grafic
 
     h1(S.riesgos, true),
     h2('Matriz de riesgos (Probabilidad × Impacto)'),
-    matriz(inf.matriz),
+    ...matriz(inf.matrizCodigos),
     new Paragraph({
       spacing: { before: 80, after: 160 },
-      children: [
-        new TextRun({ text: 'Número en negrita: riesgos abiertos en la celda; número gris: puntaje P × I. Niveles: ', size: 16, color: SUAVE }),
-        ...ESCALA_NIVELES.flatMap((e) => [new TextRun({ text: '■ ', color: hex(COLOR_RIESGO[e.nivel]), size: 16 }), new TextRun({ text: `${NIVEL_RIESGO[e.nivel]} (${e.rango})   `, size: 16 })]),
-      ],
+      children: [new TextRun({ text: 'Cada celda muestra los códigos de los riesgos abiertos y, en la esquina, el puntaje P × I. Las líneas gruesas separan los niveles.', size: 16, color: SUAVE })],
     }),
     h2('Distribución por nivel (riesgos abiertos)'),
     imagen(graficos.riesgos),

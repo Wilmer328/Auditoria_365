@@ -135,7 +135,11 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
     .sort((x, y) => y.puntaje - x.puntaje || x.numero - y.numero)
   const activos = riesgos.filter((r) => r.estado !== 'cerrado')
   const matriz: number[][] = Array.from({ length: 5 }, () => Array(5).fill(0)) // [p-1][i-1]
-  for (const r of activos) matriz[r.probabilidad - 1][r.impacto - 1]++
+  const matrizCodigos: string[][][] = Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => [] as string[]))
+  for (const r of activos) {
+    matriz[r.probabilidad - 1][r.impacto - 1]++
+    matrizCodigos[r.probabilidad - 1][r.impacto - 1].push(r.codigo)
+  }
   const riesgosPorNivel = Object.fromEntries(NIVELES_RIESGO.map((n) => [n, activos.filter((r) => r.nivel === n).length])) as Record<NivelRiesgo, number>
 
   // Hallazgos (nivel tomado de su riesgo asociado, si existe)
@@ -216,6 +220,7 @@ export function construirInforme(d: DatosInforme, op: OpcionesInforme) {
     riesgos,
     riesgosPorNivel,
     matriz,
+    matrizCodigos,
     recomendaciones,
     plan,
     evidencias: d.evidencias.map((e) => ({

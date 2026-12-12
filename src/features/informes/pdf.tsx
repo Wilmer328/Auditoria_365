@@ -10,8 +10,9 @@ import type { Grafico } from './graficos'
 import { fmt, nivelTexto, type Informe } from './modelo'
 import {
   anexos, AVISO_AUTOMATICO, COLUMNAS_ACTIVOS, COLUMNAS_FIRMA, LINEA_FECHA, NOTA_ACTIVOS, AVISO_BORRADORES, AVISO_DEMO, datosGenerales, ESCALA_NIVELES, ESCALAS,
-  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS, TINTE_RIESGO,
+  etiquetaCobit, etiquetaControl, nombreMarco, NOTA_CONTROLES, NOTA_FIRMAS, parrafosMetodologia, periodo, secciones, TEXTO_FIRMAS, TITULO_FIRMAS,
 } from './textos'
+import { codigosCelda, CONTORNO_MATRIZ, fronteras, RAMPA_MATRIZ, RANGO_NIVEL } from '@/lib/matriz'
 
 // Sin división de palabras con guion (el algoritmo por defecto es para inglés)
 Font.registerHyphenationCallback((palabra) => [palabra])
@@ -122,44 +123,67 @@ function TablaFirmas({ titulo, colCargo, filas }: { titulo: string; colCargo: st
 const CeldaControl = ({ c }: { c: { codigo: string; titulo: string } | null }) =>
   c ? <><Text style={s.bold}>{c.codigo}</Text><Text style={{ fontSize: 7.5, color: SUAVE }}>{c.titulo}</Text></> : <Text>—</Text>
 
-function Matriz({ m }: { m: number[][] }) {
-  const celda = 52
+/** Matriz 5×5 con escala de un solo tono, contorno entre zonas de nivel y códigos de riesgo en cada celda. */
+function Matriz({ m, codigos }: { m: number[][]; codigos: string[][][] }) {
+  const celda = 66
+  const alto = 46
+  const linea = 1.6
+  const fina = 0.5
+  const tenue = '#d9c3c7'
   return (
-    <View style={{ flexDirection: 'row', marginBottom: 10 }} wrap={false}>
-      <View style={{ justifyContent: 'center', marginRight: 4 }}>
-        <Text style={{ fontSize: 8, color: SUAVE, transform: 'rotate(-90deg)', width: 60 }}>Probabilidad</Text>
-      </View>
-      <View>
-        {[5, 4, 3, 2, 1].map((p) => (
-          <View key={p} style={{ flexDirection: 'row' }}>
-            <Text style={{ width: 70, fontSize: 7.5, color: SUAVE, paddingTop: 18 }}>{p} · {ESCALAS.probabilidad[p - 1].label}</Text>
-            {[1, 2, 3, 4, 5].map((i) => {
-              const nivel = nivelDesdePuntaje(p * i)
-              const n = m[p - 1][i - 1]
-              return (
-                <View key={i} style={{ width: celda, height: 40, margin: 1, backgroundColor: TINTE_RIESGO[nivel], alignItems: 'center', justifyContent: 'center', borderWidth: n ? 1.2 : 0, borderColor: COLOR_RIESGO[nivel] }}>
-                  <Text style={{ fontSize: n ? 12 : 7, fontFamily: n ? 'Helvetica-Bold' : 'Helvetica', color: n ? TXT : '#94a3b8' }}>{n || p * i}</Text>
-                </View>
-              )
-            })}
-          </View>
-        ))}
-        <View style={{ flexDirection: 'row', marginLeft: 70 }}>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Text key={i} style={{ width: celda, margin: 1, fontSize: 7.5, color: SUAVE, textAlign: 'center' }}>{i} · {ESCALAS.impacto[i - 1].label}</Text>
-          ))}
+    <View style={{ marginBottom: 10 }} wrap={false}>
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ justifyContent: 'center', width: 14 }}>
+          <Text style={{ fontSize: 7.5, color: SUAVE, transform: 'rotate(-90deg)', width: 70, marginLeft: -28, fontFamily: 'Helvetica-Bold' }}>PROBABILIDAD</Text>
         </View>
-        <Text style={{ marginLeft: 70, fontSize: 8, color: SUAVE, textAlign: 'center', width: celda * 5 + 10, marginTop: 2 }}>Impacto</Text>
+        <View>
+          {[5, 4, 3, 2, 1].map((p) => (
+            <View key={p} style={{ flexDirection: 'row' }}>
+              <Text style={{ width: 70, fontSize: 7.5, color: SUAVE, paddingTop: 18, textAlign: 'right', paddingRight: 6 }}>{ESCALAS.probabilidad[p - 1].label} · {p}</Text>
+              {[1, 2, 3, 4, 5].map((i) => {
+                const nivel = nivelDesdePuntaje(p * i)
+                const f = fronteras(p, i)
+                const lista = codigos[p - 1][i - 1]
+                const { visibles, resto } = codigosCelda(lista, 3)
+                return (
+                  <View key={i} style={{
+                    width: celda, height: alto, backgroundColor: RAMPA_MATRIZ[nivel], padding: 2,
+                    borderTopWidth: p === 5 ? fina : f.arriba ? linea : fina, borderTopColor: f.arriba ? CONTORNO_MATRIZ : tenue,
+                    borderRightWidth: i === 5 ? fina : f.derecha ? linea : fina, borderRightColor: f.derecha ? CONTORNO_MATRIZ : tenue,
+                    borderBottomWidth: p === 1 ? fina : 0, borderBottomColor: tenue,
+                    borderLeftWidth: i === 1 ? fina : 0, borderLeftColor: tenue,
+                  }}>
+                    <Text style={{ fontSize: 6, color: '#475569' }}>{p * i}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', flexGrow: 1 }}>
+                      {visibles.map((c) => (
+                        <Text key={c} style={{ fontSize: 6.5, fontFamily: 'Helvetica-Bold', backgroundColor: '#ffffff', borderWidth: 0.4, borderColor: '#94a3b8', paddingHorizontal: 2, paddingVertical: 0.5, margin: 1 }}>{c}</Text>
+                      ))}
+                      {resto > 0 && <Text style={{ fontSize: 6.5, fontFamily: 'Helvetica-Bold', margin: 1 }}>+{resto}</Text>}
+                    </View>
+                  </View>
+                )
+              })}
+            </View>
+          ))}
+          <View style={{ flexDirection: 'row', marginLeft: 70 }}>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Text key={i} style={{ width: celda, fontSize: 7.5, color: SUAVE, textAlign: 'center', paddingTop: 3 }}>{i} · {ESCALAS.impacto[i - 1].label}</Text>
+            ))}
+          </View>
+          <Text style={{ marginLeft: 70, fontSize: 7.5, color: SUAVE, textAlign: 'center', width: celda * 5, marginTop: 2, fontFamily: 'Helvetica-Bold' }}>IMPACTO</Text>
+        </View>
       </View>
-      <View style={{ marginLeft: 14, justifyContent: 'center' }}>
-        {ESCALA_NIVELES.slice().reverse().map((e) => (
-          <View key={e.nivel} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-            <View style={{ width: 10, height: 10, backgroundColor: TINTE_RIESGO[e.nivel], borderWidth: 1, borderColor: COLOR_RIESGO[e.nivel], marginRight: 5 }} />
-            <Text style={{ fontSize: 8 }}>{NIVEL_RIESGO[e.nivel]} ({e.rango})</Text>
+      <View style={{ flexDirection: 'row', marginTop: 10, marginLeft: 84, width: celda * 5, borderWidth: 0.8, borderColor: CONTORNO_MATRIZ }}>
+        {ESCALA_NIVELES.map((e, idx) => (
+          <View key={e.nivel} style={{ flex: 1, backgroundColor: RAMPA_MATRIZ[e.nivel], paddingVertical: 3, borderLeftWidth: idx ? linea : 0, borderLeftColor: CONTORNO_MATRIZ }}>
+            <Text style={{ fontSize: 7.5, textAlign: 'center', fontFamily: 'Helvetica-Bold' }}>{NIVEL_RIESGO[e.nivel]}</Text>
+            <Text style={{ fontSize: 7, textAlign: 'center' }}>{RANGO_NIVEL[e.nivel]}</Text>
           </View>
         ))}
-        <Text style={{ fontSize: 7.5, color: SUAVE, marginTop: 4, width: 90 }}>Número en negrita: riesgos abiertos en la celda. Número gris: puntaje P × I.</Text>
       </View>
+      <Text style={{ fontSize: 7, color: SUAVE, marginTop: 3, marginLeft: 84 }}>
+        Cada celda muestra los códigos de los riesgos abiertos y, en la esquina, el puntaje P × I. Las líneas gruesas separan los niveles.{m.flat().some((n) => n > 3) ? ' "+n": riesgos adicionales en la celda.' : ''}
+      </Text>
     </View>
   )
 }
@@ -302,7 +326,7 @@ function InformePdf({ inf, graficos }: { inf: Informe; graficos: { cumplimiento:
 
         <Text style={s.h1} minPresenceAhead={200} break>{S.riesgos}</Text>
         <Text style={s.h2}>Matriz de riesgos (Probabilidad × Impacto)</Text>
-        <Matriz m={inf.matriz} />
+        <Matriz m={inf.matriz} codigos={inf.matrizCodigos} />
         <Text style={s.h2}>Distribución por nivel (riesgos abiertos)</Text>
         <Imagen g={graficos.riesgos} />
         <Text style={s.h2}>Registro de riesgos</Text>

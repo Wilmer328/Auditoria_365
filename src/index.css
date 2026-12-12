@@ -10,6 +10,14 @@
   --color-navy-700: #1c3a66;
   --color-navy-600: #2a4d80;
 
+  /* Gris carbón de la barra de navegación y acento vino */
+  --color-grafito-950: #15181c;
+  --color-grafito-900: #1f2328;
+  --color-grafito-800: #2b3036;
+  --color-grafito-700: #3a4048;
+  --color-vino-200: #e8c4ca;
+  --color-vino-700: #6b1d2a;
+
   /* Superficies */
   --color-surface: #f4f6f9;
   --color-line: #e3e7ee;
