@@ -45,11 +45,11 @@ function BarraPrincipal({ menuAbierto, onMenu }: { menuAbierto: boolean; onMenu:
   const { pathname } = useLocation()
 
   return (
-    <div className="bg-grafito-900 text-slate-200">
+    <div className="bg-vino-800 text-white/90">
       <div className={cn(ANCHO, 'flex h-14 items-center gap-4')}>
         <button
           onClick={onMenu}
-          className="rounded-md p-1.5 text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
+          className="rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white lg:hidden"
           aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={menuAbierto}
         >
@@ -60,7 +60,7 @@ function BarraPrincipal({ menuAbierto, onMenu }: { menuAbierto: boolean; onMenu:
           <Logo className="size-8" fondo="#3a4048" />
           <span className="leading-tight">
             <span className="block text-sm font-semibold text-white">VeriControl</span>
-            <span className="hidden text-[11px] text-slate-400 sm:block">ISO/IEC 27001:2022 · COBIT 2019</span>
+            <span className="hidden text-[11px] text-white/65 sm:block">ISO/IEC 27001:2022 · COBIT 2019</span>
           </span>
         </NavLink>
 
@@ -85,7 +85,7 @@ function BarraPrincipal({ menuAbierto, onMenu }: { menuAbierto: boolean; onMenu:
 const claseSuperior = (activo: boolean) =>
   cn(
     'flex items-center gap-1.5 border-b-2 px-3 text-sm transition-colors outline-none focus-visible:bg-white/10',
-    activo ? 'border-vino-200 font-medium text-white' : 'border-transparent text-slate-300 hover:text-white',
+    activo ? 'border-white font-medium text-white' : 'border-transparent text-white/80 hover:text-white',
   )
 
 function EnlaceSuperior({ item }: { item: ItemNav }) {
@@ -136,11 +136,11 @@ function GrupoSuperior({ titulo, items, activo }: { titulo: string; items: ItemN
 function MenuMovil() {
   const grupos = useMenu()
   return (
-    <nav className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-white/10 bg-grafito-900 lg:hidden" aria-label="Navegación principal">
+    <nav className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-white/15 bg-vino-800 lg:hidden" aria-label="Navegación principal">
       <div className={cn(ANCHO, 'grid gap-4 py-4 sm:grid-cols-2')}>
         {grupos.map((g) => (
           <div key={g.grupo}>
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{g.grupo}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-white/60 uppercase">{g.grupo}</p>
             <ul className="grid gap-0.5">
               {g.items.map((item) => (
                 <li key={item.to}>
@@ -150,7 +150,7 @@ function MenuMovil() {
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-3 rounded-md border-l-2 px-3 py-2 text-sm',
-                        isActive ? 'border-vino-200 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white',
+                        isActive ? 'border-white bg-white/15 font-medium text-white' : 'border-transparent text-white/80 hover:bg-white/10 hover:text-white',
                       )
                     }
                   >
@@ -218,14 +218,14 @@ function MenuUsuario() {
     <>
       <DM.Root>
         <DM.Trigger className="flex items-center gap-2 rounded-md py-1 pr-1 pl-1.5 hover:bg-white/10">
-          <span className="grid size-8 place-items-center rounded-full bg-grafito-700 text-xs font-semibold text-white ring-1 ring-white/15">
+          <span className="grid size-8 place-items-center rounded-full bg-black/25 text-xs font-semibold text-white ring-1 ring-white/25">
             {iniciales}
           </span>
           <span className="hidden text-left leading-tight md:block">
             <span className="block text-sm font-medium text-white">{perfil?.nombre}</span>
-            <span className="block text-xs text-slate-400">{perfil ? ROL_USUARIO[perfil.rol] : ''}</span>
+            <span className="block text-xs text-white/65">{perfil ? ROL_USUARIO[perfil.rol] : ''}</span>
           </span>
-          <ChevronDown className="size-4 text-slate-400" aria-hidden />
+          <ChevronDown className="size-4 text-white/65" aria-hidden />
         </DM.Trigger>
         <DM.Portal>
           <DM.Content align="end" sideOffset={6} className="z-50 min-w-56 rounded-md border border-line bg-white p-1 text-sm shadow-lg">
